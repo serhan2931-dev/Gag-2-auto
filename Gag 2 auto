@@ -1,0 +1,98 @@
+-- [[ ECHO SCRIPTER - GROW A GARDEN 2 ]] --
+
+local Flags = { AutoFarm = false }
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- --- BACKGROUND AUTOMATION (Harvest & Sell Loop) ---
+task.spawn(function()
+    while true do
+        if Flags.AutoFarm then
+            pcall(function()
+                -- Locates the game remotes safely
+                local Harvest = ReplicatedStorage:FindFirstChild("HarvestAll") or ReplicatedStorage:FindFirstChild("Harvest")
+                local Sell = ReplicatedStorage:FindFirstChild("SellAll") or ReplicatedStorage:FindFirstChild("SellCrops")
+                
+                if Harvest then Harvest:FireServer() end
+                task.wait(0.5) -- Small delay to clear inventory registry safely
+                if Sell then Sell:FireServer() end
+            end)
+        end
+        task.wait(1.5) -- Mobile optimized tick rate
+    end
+end)
+
+-- --- CORE UI SYSTEM ---
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+
+-- 1. Main Configuration Panel
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 240, 0, 160)
+MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.Visible = false -- Starts invisible until your image is tapped
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+
+-- Header text inside the menu
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "Echo Scripter Menu"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.SourceSansBold
+Title.BackgroundColor3 = Color3.fromRGB(35, 85, 200)
+Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 8)
+
+-- 2. FLOATING PICTURE TOGGLE BUTTON
+local ToggleButton = Instance.new("ImageButton", ScreenGui)
+ToggleButton.Size = UDim2.new(0, 65, 0, 65)
+ToggleButton.Position = UDim2.new(0.05, 0, 0.35, 0)
+ToggleButton.BackgroundTransparency = 1
+ToggleButton.Active = true
+ToggleButton.Draggable = true -- Drag it anywhere on your phone screen
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0) -- Circle style
+
+-- NOTE: Replace the rbxassetid with your uploaded Roblox Decal Asset ID for "image.png"
+ToggleButton.Image = "rbxassetid://1234567890" -- <-- Paste your Roblox Image ID here
+
+-- If the Asset ID above fails or hasn't been added yet, this fallback text keeps it working:
+if ToggleButton.Image == "rbxassetid://1234567890" or ToggleButton.Image == "" then
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(35, 85, 200)
+    local FallbackText = Instance.new("TextLabel", ToggleButton)
+    FallbackText.Size = UDim2.new(1, 0, 1, 0)
+    FallbackText.Text = "ECHO"
+    FallbackText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    FallbackText.BackgroundTransparency = 1
+    FallbackText.TextSize = 14
+    FallbackText.Font = Enum.Font.SourceSansBold
+end
+
+-- Open/Close Functionality
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- 3. THE AUTO FARM TOGGLE BUTTON
+local FarmBtn = Instance.new("TextButton", MainFrame)
+FarmBtn.Size = UDim2.new(0.9, 0, 0, 45)
+FarmBtn.Position = UDim2.new(0.05, 0, 0.45, 0)
+FarmBtn.Text = "Auto Farm: OFF"
+FarmBtn.TextSize = 16
+FarmBtn.Font = Enum.Font.SourceSansBold
+FarmBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+FarmBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+Instance.new("UICorner", FarmBtn).CornerRadius = UDim.new(0, 6)
+
+FarmBtn.MouseButton1Click:Connect(function()
+    Flags.AutoFarm = not Flags.AutoFarm
+    if Flags.AutoFarm then
+        FarmBtn.Text = "Auto Farm: ON"
+        FarmBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+    else
+        FarmBtn.Text = "Auto Farm: OFF"
+        FarmBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+    end
+end)
